@@ -80,7 +80,7 @@ export class MusicPlayer {
       this.layers.set(l.id, { src, g, file: l.file! });
     });
     this.playing = true;
-    this.apply(st.id, this.t0, 0.03);
+    this.apply(st.id, this.t0); // 시작도 페이드 마디에 걸쳐 차오른다
     this.emit({ state: st.id, at: this.t0, kind: 'start' });
     this.timer = setInterval(() => this.tick(), 50);
   }
