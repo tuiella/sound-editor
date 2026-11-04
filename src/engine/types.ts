@@ -74,6 +74,7 @@ export interface MusicTheme {
   fade: number; // 들어오고 빠지는 마디 수
   rest: number; // 곡이 끝난 뒤 쉬는 초
   resume: boolean; // 빠진 곡을 다음에 그 자리부터 잇는다(남은 길이가 15초 넘을 때)
+  mute?: boolean; // 음소거. 0.3초에 걸쳐 빠지고, 풀면 끊긴 자리부터 다시
 }
 
 export interface Music {

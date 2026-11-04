@@ -5,6 +5,7 @@ import type { Music, SoundEvent } from '../engine/types';
 import { eventsUsing, newEvent, removeFile, uid, uniqueName } from '../model/project';
 import { deleteBlob } from '../model/store';
 import { collectDrop } from './importer';
+import { isPreviewing } from './preview';
 import { S, busColor, busOf, mutate, render, select, view } from './state';
 import { $, $$, drawWave, esc, fmtDur, fmtSize, icon, initRanges, peaksOf, setP, signed, toast } from './util';
 
@@ -54,7 +55,7 @@ function eventHTML(e: SoundEvent) {
     const t = Math.round(trim(e.target, f, e.loop));
     return `<tr class="${c.on ? '' : 'off'}" data-clip="${c.file}">
       <td class="c-use"><input type="checkbox" data-clip-on="${c.file}"${c.on ? ' checked' : ''} aria-label="${esc(f.name)} 쓰기"></td>
-      <td class="c-play"><button class="ib play" data-act="prev" data-file="${c.file}" aria-label="${esc(f.name)} 듣기">${icon('play')}</button></td>
+      <td class="c-play"><button class="ib play${isPreviewing(c.file) ? ' on' : ''}" data-act="prev" data-file="${c.file}" aria-label="${esc(f.name)} 듣기">${icon(isPreviewing(c.file) ? 'stop' : 'play')}</button></td>
       <td class="c-name" title="${esc(f.name)}">${esc(f.name)}</td>
       <td class="c-wave"><canvas data-wave="${c.file}" aria-hidden="true"></canvas></td>
       <td class="c-num">${fmtDur(f.dur)}</td>
@@ -130,7 +131,7 @@ function musicHTML(m: Music) {
     const f = S.p.files[fid]; if (!f) return '';
     const t = Math.round(trim(z.target, f, true));
     return `<tr class="on" data-drop="theme">
-      <td class="c-play"><button class="ib play" data-act="prev" data-file="${fid}" aria-label="${esc(f.name)} 듣기">${icon('play')}</button></td>
+      <td class="c-play"><button class="ib play${isPreviewing(fid) ? ' on' : ''}" data-act="prev" data-file="${fid}" data-theme aria-label="${esc(f.name)} 듣기">${icon(isPreviewing(fid) ? 'stop' : 'play')}</button></td>
       <td class="c-name" title="${esc(f.name)}">${esc(f.name)}</td>
       <td class="c-num">${fmtDur(f.dur)}</td>
       <td class="c-num">${f.avg.toFixed(1)}</td>
@@ -139,7 +140,11 @@ function musicHTML(m: Music) {
     </tr>`;
   }).join('');
   const themeAdd = files.filter((f) => !z.files.includes(f.id));
-  const themeT = `<div class="sub-h"><h3>선율</h3><span class="meta" id="thPos"></span></div>
+  const themeT = `<div class="sub-h"><h3>선율</h3>
+      <button class="btn tgl${z.mute ? ' on' : ''}" data-act="thmute" aria-pressed="${!!z.mute}">음소거</button>
+      <span class="lvl thlvl" aria-hidden="true"><i data-thlvl></i></span>
+      <div class="pv th-vol"><input type="range" min="-44" max="-16" step="1" value="${z.target ?? -32}" data-th="target" data-focus-key="th-target" aria-label="선율 음량"><output>${z.target ?? -32} LUFS</output></div>
+      <span class="meta" id="thPos"></span></div>
     ${z.files.length ? `<div class="tbl-wrap" data-drop="theme"><table class="grid-t"><thead><tr><th class="c-play"></th><th>파일</th><th class="c-num">길이</th><th class="c-num">평균</th><th class="c-num">보정</th><th class="c-x"></th></tr></thead><tbody>${themeRows}</tbody></table></div>` : ''}
     <div class="dropline" data-drop="theme">${themeAdd.length ? `<select data-thadd aria-label="파일 추가"><option value="">파일 추가</option>${themeAdd.map((f) => `<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select>` : ''}<button class="btn" data-act="addthemefile">${icon('plus')}새 파일</button></div>`;
   return `<header class="ins-head">
@@ -169,7 +174,6 @@ function musicHTML(m: Music) {
         ${prop('내려갈 때', `<input type="number" min="0" max="32" step="1" value="${m.hold}" data-m="hold" data-focus-key="hold" aria-label="머무는 마디">마디씩 머묾`)}
         <div class="sub-h"><h3>선율</h3></div>
         ${prop('상태', `<span class="pv stages">${m.states.map((st) => `<label><input type="checkbox" data-thstate="${st.id}"${z.states.includes(st.id) ? ' checked' : ''}>${esc(st.name)}</label>`).join('')}</span>`)}
-        ${prop('음량', `<input type="range" min="-44" max="-16" step="1" value="${z.target ?? -32}" data-th="target" data-focus-key="th-target" aria-label="선율 평균 음량"><output>${z.target ?? -32} LUFS</output>`)}
         ${prop('페이드', `<input type="number" min="0" max="16" step="0.5" value="${z.fade}" data-th="fade" data-focus-key="th-fade" aria-label="선율 페이드 마디">마디`)}
         ${prop('쉼', `<input type="number" min="0" max="600" step="5" value="${z.rest}" data-th="rest" data-focus-key="th-rest" aria-label="곡 사이 쉬는 초">초`)}
         ${prop('이어 틀기', `<label><input type="checkbox" data-th="resume"${z.resume ? ' checked' : ''}>끊긴 자리부터</label>`)}
@@ -185,7 +189,7 @@ function fileHTML(id: string) {
   const theme = S.p.music.theme.files.includes(id);
   const uses = [...evs.map((e) => `<button data-goto="${e.id}">${esc(e.name)}</button>`), ...layers.map((l) => `<button data-gomusic>음악 층: ${esc(l.name)}</button>`), ...stgs.map((s) => `<button data-gomusic>스팅어: ${esc(s.name)}</button>`), ...(theme ? ['<button data-gomusic>음악 선율</button>'] : [])];
   return `<header class="ins-head"><h2>${esc(f.name)}</h2><span class="meta">${esc(f.path)}</span><span class="grow"></span>
-      <button class="btn" data-act="fprev">${icon('play', 'live')}듣기</button>
+      <button class="btn" data-act="fprev" data-file="${id}">${isPreviewing(id) ? `${icon('stop')}멈춤` : `${icon('play', 'live')}듣기`}</button>
       <button class="btn" data-act="fnew">${icon('plus')}새 이벤트로</button>
       <button class="ib danger" data-act="fdel" aria-label="파일 지우기" title="삭제">${icon('trash')}</button>
     </header>
@@ -239,7 +243,7 @@ export function initInspector() {
       case 'play': if (e) emit('se:play-event', e.id); break;
       case 'play5': if (e) emit('se:play5', e.id); break;
       case 'stopev': if (e) S.eng.stop(e.id, 0.3); break;
-      case 'prev': emit('se:preview-file', { file: b.dataset.file, event: e?.id }); break;
+      case 'prev': emit('se:preview-file', { file: b.dataset.file, event: e?.id, theme: b.dataset.theme !== undefined }); break;
       case 'addclip': emit('se:pick-into', e?.id); break;
       case 'rmclip': evMut((x) => { x.clips = x.clips.filter((c) => c.file !== b.dataset.file); }); break;
       case 'dup': if (e) { const copy = { ...structuredClone(e), id: uid('e') }; mutate((p) => { copy.name = uniqueName(p, `${e.name}_복제`); p.events.push(copy); }); select('event', copy.id); } break;
@@ -253,6 +257,7 @@ export function initInspector() {
       case 'addstate': mutate((p) => { p.music.states.push({ id: uid('s'), name: `상태 ${p.music.states.length + 1}`, layers: p.music.layers.map((l) => l.id) }); }); break;
       case 'rmstate': mutate((p) => { if (p.music.states.length < 2) return; p.music.states = p.music.states.filter((s) => s.id !== id); p.seq = p.seq.filter((s) => !(s.kind === 'state' && s.ref === id)); for (const g of p.music.stingers) if (g.then === id) g.then = null; }); break;
       case 'sup': mutate((p) => { const i = p.music.states.findIndex((s) => s.id === id); if (i > 0) { const [s] = p.music.states.splice(i, 1); p.music.states.splice(i - 1, 0, s); } }); break;
+      case 'thmute': mutate((p) => { p.music.theme.mute = !p.music.theme.mute; }, { views: ['insp'] }); break;
       case 'rmtheme': mutate((p) => { p.music.theme.files = p.music.theme.files.filter((f) => f !== b.dataset.file); }); break;
       case 'addthemefile': emit('se:pick-theme'); break;
       case 'addstg': mutate((p) => { p.music.stingers.push({ id: uid('g'), name: `스팅어 ${p.music.stingers.length + 1}`, file: null, at: 'beat', then: null, duck: 6, gain: 0 }); }); break;

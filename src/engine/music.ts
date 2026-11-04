@@ -102,7 +102,7 @@ export class MusicPlayer {
   }
 
   // 상태 st를 at부터 켠다. 층은 fade 마디에 걸쳐 들어오고 빠진다
-  private apply(id: string, at: number, ramp?: number) {
+  private apply(id: string, at: number, ramp?: number, quiet = false) {
     const st = this.findState(id); if (!st) return;
     const r = ramp ?? Math.max(0.05, this.def.fade * this.barDur());
     const now = this.ctx.currentTime;
@@ -117,7 +117,7 @@ export class MusicPlayer {
     this.pendingAt = at;
     this.holdUntil = at + this.def.hold * this.barDur();
     if (this.want === id) this.want = null;
-    this.emit({ state: id, at, kind: 'state' });
+    if (!quiet) this.emit({ state: id, at, kind: 'state' }); // 같은 상태를 다시 걸 때(층 음량을 바꿀 때)는 기록하지 않는다
   }
 
   // 층 음량이나 켜진 층이 바뀌면 지금 상태를 0.2초에 걸쳐 다시 건다
@@ -126,18 +126,32 @@ export class MusicPlayer {
     const want = this.def.layers.filter((l) => l.file).map((l) => `${l.id}:${l.file}`).join('|');
     const have = [...this.layers].map(([id, r]) => `${id}:${r.file}`).join('|');
     if (want !== have) { const s = this.state; this.stop(0.3); setTimeout(() => void this.play(s), 320); return; }
-    this.apply(this.state, this.ctx.currentTime, 0.2);
+    this.apply(this.state, this.ctx.currentTime, 0.2, true);
     // 선율: 지금 곡이 목록에서 빠졌으면 멈추고, 목표 음량이 바뀌었으면 0.3초에 걸쳐 맞춘다
     const on = this.th.on; const z = this.def.theme;
     if (on && !on.out) {
+      const now = this.ctx.currentTime;
       if (!z.files.includes(on.file)) this.themeStop();
-      else { const now = this.ctx.currentTime; const p = on.g.gain; hold(p, now); p.setValueAtTime(p.value, now); p.linearRampToValueAtTime(this.themeGain(on.file), now + 0.3); }
+      else if (z.mute) this.themeOut(now, 0.3);
+      else { const p = on.g.gain; hold(p, now); p.setValueAtTime(p.value, now); p.linearRampToValueAtTime(this.themeGain(on.file), now + 0.3); }
     }
   }
 
+  // 선율을 t부터 ramp초에 걸쳐 뺀다. 끊긴 자리는 기억해 두었다가 다음에 잇는다
+  private themeOut(t: number, ramp: number) {
+    const on = this.th.on; if (!on || on.out) return;
+    const p = on.g.gain; hold(p, t); p.setValueAtTime(p.value, Math.max(t, this.ctx.currentTime)); p.linearRampToValueAtTime(0, t + ramp);
+    on.src.stop(t + ramp + 0.05); on.out = true; on.end = t + ramp;
+    this.th.resume = { file: on.file, offset: Math.max(0, t - on.t) };
+    this.emit({ state: this.state, at: t, kind: 'theme-out', ref: on.file });
+  }
+
+  // 화면의 선율 막대용(0~1)
+  themeLevel() { const on = this.th.on; return on ? Math.min(1, on.g.gain.value / Math.max(1e-6, this.themeGain(on.file))) : 0; }
+
   private themeGain(file: string) { return dB(trim(this.def.theme.target, this.eng.project.files[file], true)); }
   private themeFiles() { return this.def.theme.files.filter((f) => this.eng.project.files[f]); }
-  private themeWanted() { const z = this.def.theme; return this.playing && !!this.state && z.states.includes(this.state) && this.themeFiles().length > 0; }
+  private themeWanted() { const z = this.def.theme; return this.playing && !!this.state && !z.mute && z.states.includes(this.state) && this.themeFiles().length > 0; }
 
   private themeTick(now: number) {
     const z = this.def.theme; const th = this.th;
@@ -163,11 +177,7 @@ export class MusicPlayer {
         this.emit({ state: this.state, at: t, kind: 'theme', ref: pick.file });
       }).catch(() => { th.loading = false; });
     } else if (!want && th.on && !th.on.out) {
-      const t = this.playing ? this.boundary(now + 0.1, 'bar') : now; const ramp = Math.max(0.05, z.fade * this.barDur());
-      const p = th.on.g.gain; hold(p, t); p.linearRampToValueAtTime(0, t + ramp);
-      th.on.src.stop(t + ramp + 0.05); th.on.out = true; th.on.end = t + ramp;
-      th.resume = { file: th.on.file, offset: Math.max(0, t - th.on.t) };
-      this.emit({ state: this.state, at: t, kind: 'theme-out', ref: th.on.file });
+      this.themeOut(this.playing ? this.boundary(now + 0.1, 'bar') : now, Math.max(0.05, z.fade * this.barDur()));
     }
   }
 

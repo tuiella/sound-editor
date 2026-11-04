@@ -79,6 +79,7 @@ export function meterLoop() {
     if (idle < 3) for (const cv of meterEls) draw(cv, meters.get(cv.dataset.meter!));
     // 음악 층 막대
     for (const el of document.querySelectorAll<HTMLElement>('[data-lvl]')) el.style.width = `${Math.round(S.music.level(el.dataset.lvl!) * 100)}%`;
+    const tl = document.querySelector<HTMLElement>('[data-thlvl]'); if (tl) tl.style.width = `${Math.round(S.music.themeLevel() * 100)}%`;
     if (++n % 12 === 0) {
       setText('#sbVoices', `보이스 ${S.eng.voiceCount()}/${S.eng.maxVoices}`);
       const pos = S.music.position();

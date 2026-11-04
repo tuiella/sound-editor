@@ -1,6 +1,6 @@
 // 앱 본체: 시작, 툴바, 프로젝트 메뉴, 단축키, 끌어다 놓기, 내보내기, 재생 기록
 
-import { dB, type PlayInfo } from '../engine/engine';
+import type { PlayInfo } from '../engine/engine';
 import type { MusicChange } from '../engine/music';
 import { exportBundle } from '../model/bundle';
 import type { Project } from '../engine/types';
@@ -9,6 +9,7 @@ import { deleteProject, getBlob, getProject, lastProjectId, listProjects, putPro
 import { adopt, collectDrop, freeName, openProjectFile, readOne, takeFiles, type InFile } from './importer';
 import { initInspector, redrawWaves } from './inspector';
 import { initLayout } from './layout';
+import { stopPreview, togglePreview } from './preview';
 import { initMixer, meterLoop } from './mixer';
 import { flashRow, focusSel, initSidebar } from './sidebar';
 import { S, log, mutate, redo, render, replaceProject, saveNow, select, status, undo, view } from './state';
@@ -42,22 +43,9 @@ function chips() {
 function playEvent(id: string) {
   void S.eng.play(id, { source: 'user' });
 }
-async function previewFile(file: string, eventId?: string) {
-  const f = S.p.files[file]; if (!f) return;
-  const e = eventId ? S.p.events.find((x) => x.id === eventId) : undefined;
-  let b: AudioBuffer; try { b = await S.eng.buffer(file); } catch { toast('파일을 읽지 못했다'); return; }
-  const { trim } = await import('../engine/loudness');
-  const g = e ? trim(e.target, f, e.loop) + e.gain : 0;
-  const src = S.ctx.createBufferSource(); src.buffer = b;
-  const gn = S.ctx.createGain(); gn.gain.value = dB(g);
-  src.connect(gn); gn.connect(e ? S.eng.bus(e.bus) : S.eng.master); src.start();
-  if (f.dur > 30) previews.push(src);
-  log(`듣기 ${f.name}${e ? ` ${g >= 0 ? '+' : ''}${g.toFixed(0)} dB` : ''}`);
-}
-const previews: AudioBufferSourceNode[] = [];
 function stopEverything() {
   stopSeq(); S.music.stop(0.4); S.eng.stop(undefined, 0.05);
-  for (const p of previews.splice(0)) { try { p.stop(); } catch { /* 이미 멈춤 */ } }
+  stopPreview();
   status('');
 }
 
@@ -65,7 +53,7 @@ function playSelection() {
   const s = S.sel;
   if (s.kind === 'event') playEvent(s.id);
   else if (s.kind === 'music') { if (S.music.playing) S.music.stop(1); else void S.music.play(S.music.state ?? S.p.music.states[0]?.id); setTimeout(() => render('insp', 'chrome'), 60); }
-  else if (s.kind === 'file') void previewFile(s.id);
+  else if (s.kind === 'file') void togglePreview(s.id);
 }
 
 // ---- 프로젝트 메뉴 ----
@@ -243,7 +231,7 @@ export async function boot() {
     const id = (e as CustomEvent<string>).detail; const t = S.ctx.currentTime + 0.05;
     for (let i = 0; i < 5; i++) void S.eng.play(id, { when: t + i * 0.7, force: true, source: 'user5' });
   });
-  document.addEventListener('se:preview-file', (e) => { const d = (e as CustomEvent<string | { file: string; event?: string }>).detail; if (typeof d === 'string') void previewFile(d); else void previewFile(d.file, d.event); });
+  document.addEventListener('se:preview-file', (e) => { const d = (e as CustomEvent<string | { file: string; event?: string; theme?: boolean }>).detail; if (typeof d === 'string') void togglePreview(d); else void togglePreview(d.file, d); });
   document.addEventListener('se:pick-into', (e) => { into = { kind: 'event', id: (e as CustomEvent<string>).detail }; $<HTMLInputElement>('#pickFiles').click(); });
   document.addEventListener('se:pick-layers', () => { into = { kind: 'layers' }; $<HTMLInputElement>('#pickFiles').click(); });
   document.addEventListener('se:pick-theme', () => { into = { kind: 'theme' }; $<HTMLInputElement>('#pickFiles').click(); });
