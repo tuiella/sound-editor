@@ -8,6 +8,7 @@ import { newEvent, newProject, normalize, safeName, uid } from '../model/project
 import { deleteProject, getBlob, getProject, lastProjectId, listProjects, putProject } from '../model/store';
 import { adopt, collectDrop, openProjectFile, readOne, takeFiles, type InFile } from './importer';
 import { initInspector, redrawWaves } from './inspector';
+import { initLayout } from './layout';
 import { initMixer, meterLoop } from './mixer';
 import { flashRow, focusSel, initSidebar } from './sidebar';
 import { S, log, mutate, redo, render, replaceProject, saveNow, select, status, undo, view } from './state';
@@ -173,7 +174,7 @@ function keysPop() {
 // ---- 시작 ----
 export async function boot() {
   document.body.insertAdjacentHTML('afterbegin', SPRITE);
-  initSidebar(); initInspector(); initTimeline(); initMixer();
+  initSidebar(); initInspector(); initTimeline(); initMixer(); initLayout();
 
   // 재생 기록, 목록 램프, 기록 모드
   S.eng.listeners.add((pi: PlayInfo) => {
@@ -194,6 +195,8 @@ export async function boot() {
     else if (c.kind === 'state' && c.ref) log(`음악: ${name(c.ref)}까지 한 단계씩 내려간다(상태마다 ${S.p.music.hold}마디)`, 'music', c.at);
     else if (c.kind === 'state') log(`음악 → ${name(c.state)}`, 'music', c.at);
     else if (c.kind === 'stinger') log(`스팅어: ${S.p.music.stingers.find((s) => s.id === c.ref)?.name ?? ''}`, 'music', c.at);
+    else if (c.kind === 'theme') log(`선율: ${S.p.files[c.ref ?? '']?.name ?? ''}`, 'music', c.at);
+    else if (c.kind === 'theme-out') log(`선율 빠짐: ${S.p.files[c.ref ?? '']?.name ?? ''}`, 'music', c.at);
     else log('음악 멈춤', 'music', c.at);
     chips(); setTimeout(chips, Math.max(0, (c.at - S.ctx.currentTime) * 1000) + 30);
     if (S.sel.kind === 'music') { for (const tr of document.querySelectorAll<HTMLElement>('#insp [data-state]')) tr.classList.toggle('on', tr.dataset.state === S.music.state); }
@@ -222,12 +225,13 @@ export async function boot() {
   $('#addFiles').addEventListener('click', () => $<HTMLInputElement>('#pickFiles').click());
 
   // 파일 고르기 상자
-  let into: { kind: 'event' | 'layers'; id?: string } | null = null;
+  let into: { kind: 'event' | 'layers' | 'theme'; id?: string } | null = null;
   const fromInput = (inp: HTMLInputElement): InFile[] => [...(inp.files ?? [])].map((f) => ({ file: f, path: (f as File & { webkitRelativePath: string }).webkitRelativePath || f.name }));
   $<HTMLInputElement>('#pickFiles').addEventListener('change', async (e) => {
     const inp = e.target as HTMLInputElement; const list = fromInput(inp); inp.value = '';
     const target = into; into = null;
     if (target?.kind === 'layers') await addLayers(list);
+    else if (target?.kind === 'theme') { const ids = await importRaw(list); if (ids.length) mutate((p) => { for (const f of ids) if (!p.music.theme.files.includes(f)) p.music.theme.files.push(f); }); }
     else await takeFiles(list, { into: target?.id });
   });
   $<HTMLInputElement>('#pickDir').addEventListener('change', async (e) => { const inp = e.target as HTMLInputElement; const list = fromInput(inp); inp.value = ''; await takeFiles(list); });
@@ -242,6 +246,7 @@ export async function boot() {
   document.addEventListener('se:preview-file', (e) => { const d = (e as CustomEvent<string | { file: string; event?: string }>).detail; if (typeof d === 'string') void previewFile(d); else void previewFile(d.file, d.event); });
   document.addEventListener('se:pick-into', (e) => { into = { kind: 'event', id: (e as CustomEvent<string>).detail }; $<HTMLInputElement>('#pickFiles').click(); });
   document.addEventListener('se:pick-layers', () => { into = { kind: 'layers' }; $<HTMLInputElement>('#pickFiles').click(); });
+  document.addEventListener('se:pick-theme', () => { into = { kind: 'theme' }; $<HTMLInputElement>('#pickFiles').click(); });
   document.addEventListener('se:example', () => void openExample());
   document.addEventListener('se:user-state', (e) => recordItem('state', (e as CustomEvent<string>).detail));
   document.addEventListener('se:user-stinger', (e) => recordItem('stinger', (e as CustomEvent<string>).detail));
@@ -256,6 +261,7 @@ export async function boot() {
     if (!d.fid) fids = await importRaw(await d.files);
     if (!fids.length) return;
     if (d.kind === 'newlayer') { mutate((p) => { for (const f of fids) addLayer(p, f); }); return; }
+    if (d.kind === 'theme') { mutate((p) => { for (const f of fids) if (!p.music.theme.files.includes(f)) p.music.theme.files.push(f); }); return; }
     if (d.kind === 'layer' && d.layer) mutate((p) => { const l = p.music.layers.find((x) => x.id === d.layer); if (l) l.file = fids[0]; });
     if (d.kind === 'stinger' && d.stinger) mutate((p) => { const s = p.music.stingers.find((x) => x.id === d.stinger); if (s) s.file = fids[0]; });
   });

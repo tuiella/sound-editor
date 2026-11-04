@@ -71,6 +71,15 @@ LAYERS = [('music_pad', '패드와 핑'), ('music_pulse', '저음 맥박'), ('mu
 for n, _ in LAYERS: to_ogg(n)
 for n in ('stinger_win', 'stinger_lose'): to_ogg(n)
 
+# 선율: 오션웍스 피아노곡. 평시와 주의에서 돌려 튼다
+theme_files = []
+for key in src['theme']['files']:
+    meta = src['files'][key]
+    fn = os.path.basename(meta['src'])
+    shutil.copyfile(os.path.join(SOUND, meta['src']), os.path.join(AUD, fn))
+    add_file('f_' + fn[:-4], fn, 'audio/' + fn, meta['dur'], meta['mom'], meta['avg'])
+    theme_files.append('f_' + fn[:-4])
+
 layers = [{'id': 'l_' + n.split('_')[1], 'name': label, 'file': 'f_' + n, 'gain': 0} for n, label in LAYERS]
 L = [l['id'] for l in layers]
 states = [
@@ -86,6 +95,8 @@ music = {
         {'id': 'g_win', 'name': '승리', 'file': 'f_stinger_win', 'at': 'beat', 'then': 's_calm', 'duck': 14, 'gain': 0},
         {'id': 'g_lose', 'name': '패배', 'file': 'f_stinger_lose', 'at': 'beat', 'then': 's_calm', 'duck': 14, 'gain': 0},
     ],
+    'theme': {'files': theme_files, 'states': [s['id'] for s, on in zip(states, src['theme']['stages']) if on],
+              'target': src['theme']['lu'], 'fade': 2, 'rest': src['theme']['rest'], 'resume': True},
 }
 
 # 테스트 장면: 평시에 함선 진수, 적 탐지, 90초 전 경계, 출정, 교전 네 라운드, 승리 스팅어, 한 단계씩 내려오기

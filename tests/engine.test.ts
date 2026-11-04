@@ -2,7 +2,7 @@
 import { OfflineAudioContext } from 'node-web-audio-api';
 import { describe, expect, it } from 'vitest';
 import { SoundEngine, type PlayInfo } from '../src/engine/engine';
-import { MusicPlayer } from '../src/engine/music';
+import { MusicPlayer, pickTheme } from '../src/engine/music';
 import { newProject } from '../src/model/project';
 import type { Project } from '../src/engine/types';
 
@@ -60,6 +60,22 @@ describe('소리 엔진', () => {
     eng.listeners.add((x) => got.push(x));
     await eng.play('hit');
     expect(got[0].skipped).toBe('empty');
+  });
+});
+
+describe('선율 고르기', () => {
+  const dur = (f: string) => ({ a: 60, b: 118, c: 59 }[f] ?? 0);
+  it('15초 넘게 남은 끊긴 곡은 그 자리부터 잇는다', () => {
+    expect(pickTheme(['a', 'b', 'c'], 'b', { file: 'b', offset: 40 }, dur)).toEqual({ file: 'b', offset: 40 });
+  });
+  it('조금 남았으면 다른 곡을 처음부터', () => {
+    const r = pickTheme(['a', 'b', 'c'], 'b', { file: 'b', offset: 110 }, dur, () => 0)!;
+    expect(r.offset).toBe(0); expect(r.file).not.toBe('b');
+  });
+  it('방금 튼 곡은 다시 고르지 않는다. 한 곡뿐이면 그 곡', () => {
+    for (let i = 0; i < 20; i++) expect(pickTheme(['a', 'c'], 'a', null, dur)!.file).toBe('c');
+    expect(pickTheme(['a'], 'a', null, dur)!.file).toBe('a');
+    expect(pickTheme([], '', null, dur)).toBeNull();
   });
 });
 

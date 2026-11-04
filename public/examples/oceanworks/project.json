@@ -582,7 +582,22 @@
     "duck": 14,
     "gain": 0
    }
-  ]
+  ],
+  "theme": {
+   "files": [
+    "f_generated_task_3",
+    "f_theme_07",
+    "f_theme_10"
+   ],
+   "states": [
+    "s_calm",
+    "s_alert"
+   ],
+   "target": -32,
+   "fade": 2,
+   "rest": 30,
+   "resume": true
+  }
  },
  "files": {
   "f_sfx_engage_b": {
@@ -1016,6 +1031,33 @@
    "mom": -22,
    "avg": -28.5,
    "size": 90023
+  },
+  "f_generated_task_3": {
+   "id": "f_generated_task_3",
+   "name": "generated_task_3.ogg",
+   "path": "audio/generated_task_3.ogg",
+   "dur": 118.09,
+   "mom": -15.1,
+   "avg": -27.0,
+   "size": 1977571
+  },
+  "f_theme_07": {
+   "id": "f_theme_07",
+   "name": "theme_07.ogg",
+   "path": "audio/theme_07.ogg",
+   "dur": 59.366,
+   "mom": -20.6,
+   "avg": -30.9,
+   "size": 933660
+  },
+  "f_theme_10": {
+   "id": "f_theme_10",
+   "name": "theme_10.ogg",
+   "path": "audio/theme_10.ogg",
+   "dur": 60.023,
+   "mom": -18.4,
+   "avg": -29.0,
+   "size": 1028796
   }
  },
  "seq": [

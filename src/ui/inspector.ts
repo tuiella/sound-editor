@@ -125,6 +125,23 @@ function musicHTML(m: Music) {
       <td class="c-num"><input type="number" min="0" max="40" step="1" value="${s.duck}" data-gf="duck" data-id="${s.id}" aria-label="덕킹 dB"></td>
       <td class="c-x"><button class="ib danger" data-act="rmstg" data-id="${s.id}" aria-label="스팅어 지우기">${icon('x')}</button></td>
     </tr>`).join('');
+  const z = m.theme;
+  const themeRows = z.files.map((fid) => {
+    const f = S.p.files[fid]; if (!f) return '';
+    const t = Math.round(trim(z.target, f, true));
+    return `<tr class="on" data-drop="theme">
+      <td class="c-play"><button class="ib play" data-act="prev" data-file="${fid}" aria-label="${esc(f.name)} 듣기">${icon('play')}</button></td>
+      <td class="c-name" title="${esc(f.name)}">${esc(f.name)}</td>
+      <td class="c-num">${fmtDur(f.dur)}</td>
+      <td class="c-num">${f.avg.toFixed(1)}</td>
+      <td class="c-num trim${t < -6 ? ' cut' : ''}">${z.target === null ? '' : `${signed(t)} dB`}</td>
+      <td class="c-x"><button class="ib danger" data-act="rmtheme" data-file="${fid}" aria-label="${esc(f.name)} 빼기">${icon('x')}</button></td>
+    </tr>`;
+  }).join('');
+  const themeAdd = files.filter((f) => !z.files.includes(f.id));
+  const themeT = `<div class="sub-h"><h3>선율</h3><span class="meta" id="thPos"></span></div>
+    ${z.files.length ? `<div class="tbl-wrap" data-drop="theme"><table class="grid-t"><thead><tr><th class="c-play"></th><th>파일</th><th class="c-num">길이</th><th class="c-num">평균</th><th class="c-num">보정</th><th class="c-x"></th></tr></thead><tbody>${themeRows}</tbody></table></div>` : ''}
+    <div class="dropline" data-drop="theme">${themeAdd.length ? `<select data-thadd aria-label="파일 추가"><option value="">파일 추가</option>${themeAdd.map((f) => `<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select>` : ''}<button class="btn" data-act="addthemefile">${icon('plus')}새 파일</button></div>`;
   return `<header class="ins-head">
       <span class="bus-tag" style="--c:${busColor(m.bus)}">${esc(busOf(m.bus)?.name ?? '음악')}</span><h2>어댑티브 음악</h2>
       <span class="grow"></span>
@@ -139,6 +156,7 @@ function musicHTML(m: Music) {
         <div class="tbl-wrap"><table class="grid-t"><thead><tr><th>상태</th>${m.layers.map((l) => `<th class="c-mx" title="${esc(l.name)}">${esc(l.name)}</th>`).join('')}<th class="c-acts"></th></tr></thead><tbody>${states}</tbody></table></div>
         <div class="sub-h"><h3>스팅어</h3><span class="grow"></span><button class="btn" data-act="addstg">${icon('plus')}스팅어</button></div>
         ${m.stingers.length ? `<div class="tbl-wrap"><table class="grid-t"><thead><tr><th>이름</th><th>파일</th><th>치는 때</th><th>뒤 상태</th><th class="c-num">덕킹</th><th class="c-x"></th></tr></thead><tbody>${stingers}</tbody></table></div>` : ''}
+        ${themeT}
       </div>
       <aside class="props">
         <div class="sub-h"><h3>박자</h3></div>
@@ -149,6 +167,12 @@ function musicHTML(m: Music) {
         ${prop('올라갈 때', `<div class="seg"><button data-q="bar" class="${m.quantize === 'bar' ? 'on' : ''}">다음 마디</button><button data-q="beat" class="${m.quantize === 'beat' ? 'on' : ''}">다음 박</button></div>`)}
         ${prop('페이드', `<input type="number" min="0" max="16" step="0.5" value="${m.fade}" data-m="fade" data-focus-key="fade" aria-label="페이드 마디">마디`)}
         ${prop('내려갈 때', `<input type="number" min="0" max="32" step="1" value="${m.hold}" data-m="hold" data-focus-key="hold" aria-label="머무는 마디">마디씩 머묾`)}
+        <div class="sub-h"><h3>선율</h3></div>
+        ${prop('상태', `<span class="pv stages">${m.states.map((st) => `<label><input type="checkbox" data-thstate="${st.id}"${z.states.includes(st.id) ? ' checked' : ''}>${esc(st.name)}</label>`).join('')}</span>`)}
+        ${prop('음량', `<input type="range" min="-44" max="-16" step="1" value="${z.target ?? -32}" data-th="target" data-focus-key="th-target" aria-label="선율 평균 음량"><output>${z.target ?? -32} LUFS</output>`)}
+        ${prop('페이드', `<input type="number" min="0" max="16" step="0.5" value="${z.fade}" data-th="fade" data-focus-key="th-fade" aria-label="선율 페이드 마디">마디`)}
+        ${prop('쉼', `<input type="number" min="0" max="600" step="5" value="${z.rest}" data-th="rest" data-focus-key="th-rest" aria-label="곡 사이 쉬는 초">초`)}
+        ${prop('이어 틀기', `<label><input type="checkbox" data-th="resume"${z.resume ? ' checked' : ''}>끊긴 자리부터</label>`)}
       </aside>
     </div>`;
 }
@@ -158,7 +182,8 @@ function fileHTML(id: string) {
   const evs = eventsUsing(S.p, id);
   const layers = S.p.music.layers.filter((l) => l.file === id);
   const stgs = S.p.music.stingers.filter((s) => s.file === id);
-  const uses = [...evs.map((e) => `<button data-goto="${e.id}">${esc(e.name)}</button>`), ...layers.map((l) => `<button data-gomusic>음악 층: ${esc(l.name)}</button>`), ...stgs.map((s) => `<button data-gomusic>스팅어: ${esc(s.name)}</button>`)];
+  const theme = S.p.music.theme.files.includes(id);
+  const uses = [...evs.map((e) => `<button data-goto="${e.id}">${esc(e.name)}</button>`), ...layers.map((l) => `<button data-gomusic>음악 층: ${esc(l.name)}</button>`), ...stgs.map((s) => `<button data-gomusic>스팅어: ${esc(s.name)}</button>`), ...(theme ? ['<button data-gomusic>음악 선율</button>'] : [])];
   return `<header class="ins-head"><h2>${esc(f.name)}</h2><span class="meta">${esc(f.path)}</span><span class="grow"></span>
       <button class="btn" data-act="fprev">${icon('play', 'live')}듣기</button>
       <button class="btn" data-act="fnew">${icon('plus')}새 이벤트로</button>
@@ -228,6 +253,8 @@ export function initInspector() {
       case 'addstate': mutate((p) => { p.music.states.push({ id: uid('s'), name: `상태 ${p.music.states.length + 1}`, layers: p.music.layers.map((l) => l.id) }); }); break;
       case 'rmstate': mutate((p) => { if (p.music.states.length < 2) return; p.music.states = p.music.states.filter((s) => s.id !== id); p.seq = p.seq.filter((s) => !(s.kind === 'state' && s.ref === id)); for (const g of p.music.stingers) if (g.then === id) g.then = null; }); break;
       case 'sup': mutate((p) => { const i = p.music.states.findIndex((s) => s.id === id); if (i > 0) { const [s] = p.music.states.splice(i, 1); p.music.states.splice(i - 1, 0, s); } }); break;
+      case 'rmtheme': mutate((p) => { p.music.theme.files = p.music.theme.files.filter((f) => f !== b.dataset.file); }); break;
+      case 'addthemefile': emit('se:pick-theme'); break;
       case 'addstg': mutate((p) => { p.music.stingers.push({ id: uid('g'), name: `스팅어 ${p.music.stingers.length + 1}`, file: null, at: 'beat', then: null, duck: 6, gain: 0 }); }); break;
       case 'rmstg': mutate((p) => { p.music.stingers = p.music.stingers.filter((s) => s.id !== id); p.seq = p.seq.filter((s) => !(s.kind === 'stinger' && s.ref === id)); }); break;
       case 'fprev': emit('se:preview-file', { file: S.sel.id }); break;
@@ -246,6 +273,7 @@ export function initInspector() {
     if (f === 'gain') { evMut((e) => { e.gain = v; }, 'gain', false); if (out) out.textContent = `${signed(v, 1)} dB`; return; }
     if (f === 'pitch') { evMut((e) => { e.pitch = v; }, 'pitch', false); if (out) out.textContent = `${v}%`; return; }
     if (f === 'vol') { evMut((e) => { e.vol = v; }, 'vol', false); if (out) out.textContent = `${v} dB`; return; }
+    if (el.dataset.th === 'target') { mutate((p) => { p.music.theme.target = v; }, { key: 'th-target', views: false }); if (out) out.textContent = `${v} LUFS`; return; }
     if (el.dataset.lf === 'gain') { mutate((p) => { const l = p.music.layers.find((x) => x.id === el.dataset.id); if (l) l.gain = v; }, { key: `lg-${el.dataset.id}`, views: false }); if (out) out.textContent = `${signed(v, 1)} dB`; }
   });
 
@@ -275,7 +303,19 @@ export function initInspector() {
     }
     const id = el.dataset.id;
     if (el.dataset.lf === 'name' || el.dataset.lf === 'file') { mutate((p) => { const l = p.music.layers.find((x) => x.id === id); if (!l) return; if (el.dataset.lf === 'name') l.name = el.value.trim() || l.name; else l.file = el.value || null; }); return; }
-    if (el.dataset.lf === 'gain') { render('insp'); return; }
+    if (el.dataset.lf === 'gain' || el.dataset.th === 'target') { render('insp'); return; }
+    if (el.dataset.thstate) { const sid = el.dataset.thstate; mutate((p) => { const t = p.music.theme; t.states = el.checked ? [...new Set([...t.states, sid])] : t.states.filter((x) => x !== sid); }); return; }
+    if (el.dataset.thadd !== undefined && el.value) { const fid = el.value; mutate((p) => { if (!p.music.theme.files.includes(fid)) p.music.theme.files.push(fid); }); return; }
+    const th = el.dataset.th;
+    if (th === 'fade' || th === 'rest' || th === 'resume') {
+      mutate((p) => {
+        const t = p.music.theme;
+        if (th === 'fade') t.fade = clamp(Number(el.value), 0, 16, t.fade);
+        if (th === 'rest') t.rest = clamp(Number(el.value), 0, 600, t.rest);
+        if (th === 'resume') t.resume = el.checked;
+      }, { views: ['insp'] });
+      return;
+    }
     if (el.dataset.sf === 'name') { mutate((p) => { const s = p.music.states.find((x) => x.id === id); if (s) s.name = el.value.trim() || s.name; }); return; }
     if (el.dataset.cell) { const [sid, lid] = el.dataset.cell.split(':'); mutate((p) => { const s = p.music.states.find((x) => x.id === sid); if (!s) return; s.layers = el.checked ? [...new Set([...s.layers, lid])] : s.layers.filter((x) => x !== lid); }); return; }
     const g = el.dataset.gf;

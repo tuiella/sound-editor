@@ -41,7 +41,7 @@ function filesHTML(f: string) {
   const fs = all.filter((x) => !f || x.name.toLowerCase().includes(f));
   if (!fs.length) return `<p class="list-empty">결과 없음</p>`;
   return fs.map((x) => {
-    const used = eventsUsing(S.p, x.id).length + S.p.music.layers.filter((l) => l.file === x.id).length + S.p.music.stingers.filter((s) => s.file === x.id).length;
+    const used = eventsUsing(S.p, x.id).length + S.p.music.layers.filter((l) => l.file === x.id).length + S.p.music.stingers.filter((s) => s.file === x.id).length + (S.p.music.theme.files.includes(x.id) ? 1 : 0);
     return `<button class="frow${S.sel.kind === 'file' && S.sel.id === x.id ? ' sel' : ''}" data-file="${x.id}" draggable="true" title="${esc(x.name)}"><span class="nm">${esc(x.name)}</span><small>${fmtDur(x.dur)}</small><small class="${used ? '' : 'unused'}">${used ? `${used}곳` : '안 씀'}</small></button>`;
   }).join('');
 }

@@ -28,6 +28,7 @@
       <button id="addEvent" class="btn"><svg class="ic"><use href="#i-plus"/></svg>이벤트</button>
       <button id="addFiles" class="btn"><svg class="ic"><use href="#i-file"/></svg>파일 넣기</button>
     </div>
+    <div class="rz v" data-rz="side" role="separator" aria-orientation="vertical" aria-label="왼쪽 패널 폭" tabindex="0"></div>
   </aside>
 
   <div class="toolbar" role="toolbar" aria-label="재생">
@@ -50,17 +51,20 @@
         <button id="seqClear" class="btn ghost">비우기</button>
       </div>
       <div id="tl" class="tl"></div>
+      <div class="rz h" data-rz="tl" role="separator" aria-orientation="horizontal" aria-label="타임라인 높이" tabindex="0"></div>
     </section>
     <section class="pane inspector" aria-label="인스펙터"><div id="insp"></div></section>
     <div class="side">
       <section class="pane" aria-labelledby="h-mx">
         <div class="ph"><h2 id="h-mx">믹서</h2><span class="grow"></span><label class="meta"><input id="limiter" type="checkbox"> 리미터</label><button id="addBus" class="btn ghost"><svg class="ic"><use href="#i-plus"/></svg>버스</button></div>
         <div id="strips" class="strips"></div>
+        <div class="rz h" data-rz="mix" role="separator" aria-orientation="horizontal" aria-label="믹서 높이" tabindex="0"></div>
       </section>
       <section class="pane" aria-labelledby="h-log">
         <div class="ph"><h2 id="h-log">재생 기록</h2><span class="grow"></span><button id="logClear" class="btn ghost">지우기</button></div>
         <div id="log" aria-live="polite"></div>
       </section>
+      <div class="rz v" data-rz="right" role="separator" aria-orientation="vertical" aria-label="오른쪽 패널 폭" tabindex="0"></div>
     </div>
   </main>
 

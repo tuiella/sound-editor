@@ -10,7 +10,9 @@ export function newProject(name = '새 프로젝트'): Project {
   const music: Music = {
     bus: 'music', bpm: 120, beats: 4, quantize: 'bar', fade: 1, hold: 2,
     layers: [], states: [{ id: uid('s'), name: '평시', layers: [] }, { id: uid('s'), name: '전투', layers: [] }], stingers: [],
+    theme: { files: [], states: [], target: -32, fade: 2, rest: 30, resume: true },
   };
+  music.theme.states = [music.states[0].id];
   return {
     format: FORMAT, version: VERSION, id: uid('p'), name,
     buses: [bus('music', '음악', 0), bus('sfx', '효과음', 1), bus('ui', 'UI', 2)],
@@ -97,6 +99,7 @@ export function normalize(raw: unknown): Project {
   if (!r || r.format !== FORMAT) throw new Error('사운드 에디터 프로젝트 파일이 아니다');
   const base = newProject(r.name ?? '불러온 프로젝트');
   const p: Project = { ...base, ...r, music: { ...base.music, ...(r.music ?? {}) } } as Project;
+  p.music.theme = { ...base.music.theme, states: [], ...(r.music?.theme ?? {}) };
   p.buses = (r.buses?.length ? r.buses : base.buses).map((b, i) => ({ ...b, color: b.color ?? BUS_COLORS[i % BUS_COLORS.length], gain: b.gain ?? 0 }));
   p.events = (r.events ?? []).map((e) => ({ ...newEvent(base, e.name ?? '이벤트'), ...e }));
   p.files = r.files ?? {};
@@ -114,6 +117,7 @@ export function removeFile(p: Project, fileId: string) {
   for (const e of p.events) e.clips = e.clips.filter((c) => c.file !== fileId);
   for (const l of p.music.layers) if (l.file === fileId) l.file = null;
   for (const s of p.music.stingers) if (s.file === fileId) s.file = null;
+  p.music.theme.files = p.music.theme.files.filter((f) => f !== fileId);
 }
 
 export function safeName(name: string) {

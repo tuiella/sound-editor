@@ -66,6 +66,16 @@ export interface Stinger {
   gain: number; // dB
 }
 
+// 선율: 층 위에 곡 파일을 돌려 가며 얹는다. 정한 상태에서만 나오고, 경계에서 들어오고 빠진다
+export interface MusicTheme {
+  files: string[];
+  states: string[]; // 나오는 상태
+  target: number | null; // 곡마다 평균 체감 음량을 이 값에 맞춘다(LUFS)
+  fade: number; // 들어오고 빠지는 마디 수
+  rest: number; // 곡이 끝난 뒤 쉬는 초
+  resume: boolean; // 빠진 곡을 다음에 그 자리부터 잇는다(남은 길이가 15초 넘을 때)
+}
+
 export interface Music {
   bus: string;
   bpm: number;
@@ -76,6 +86,7 @@ export interface Music {
   layers: MusicLayer[];
   states: MusicState[]; // 앞이 약하고 뒤가 강하다
   stingers: Stinger[];
+  theme: MusicTheme;
 }
 
 export interface SeqItem {

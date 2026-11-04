@@ -3,11 +3,22 @@
 // 스팅어는 다음 박이나 마디에 한 번 치고, 정한 상태로 넘어간다.
 
 import { dB, type SoundEngine } from './engine';
+import { trim } from './loudness';
 import type { Music, MusicState } from './types';
 
 interface Running { src: AudioBufferSourceNode; g: GainNode; file: string }
 
-export interface MusicChange { state: string | null; at: number; kind: 'start' | 'state' | 'stinger' | 'stop'; ref?: string }
+export interface MusicChange { state: string | null; at: number; kind: 'start' | 'state' | 'stinger' | 'stop' | 'theme' | 'theme-out'; ref?: string }
+
+// 다음에 틀 선율 곡. 빠진 곡이 15초 넘게 남았으면 그 자리부터 잇고, 아니면 방금 튼 곡이 아닌 곡을 고른다
+export function pickTheme(files: string[], last: string, resume: { file: string; offset: number } | null, durOf: (f: string) => number, rnd = Math.random) {
+  if (!files.length) return null;
+  if (resume && files.includes(resume.file) && durOf(resume.file) - resume.offset > 15) return { file: resume.file, offset: resume.offset };
+  const pool = files.length > 1 ? files.filter((f) => f !== last) : files;
+  return { file: pool[Math.floor(rnd() * pool.length)], offset: 0 };
+}
+
+interface ThemeOn { src: AudioBufferSourceNode; g: GainNode; t: number; start: number; end: number; dur: number; out: boolean; file: string }
 
 export class MusicPlayer {
   playing = false;
@@ -21,6 +32,7 @@ export class MusicPlayer {
   private loopLen = 0;
   private timer: ReturnType<typeof setInterval> | null = null;
   private tok = 0;
+  private th = { on: null as ThemeOn | null, loading: false, restUntil: 0, resume: null as { file: string; offset: number } | null, last: '' };
   readonly listeners = new Set<(c: MusicChange) => void>();
 
   constructor(private eng: SoundEngine) {}
@@ -115,11 +127,68 @@ export class MusicPlayer {
     const have = [...this.layers].map(([id, r]) => `${id}:${r.file}`).join('|');
     if (want !== have) { const s = this.state; this.stop(0.3); setTimeout(() => void this.play(s), 320); return; }
     this.apply(this.state, this.ctx.currentTime, 0.2);
+    // 선율: 지금 곡이 목록에서 빠졌으면 멈추고, 목표 음량이 바뀌었으면 0.3초에 걸쳐 맞춘다
+    const on = this.th.on; const z = this.def.theme;
+    if (on && !on.out) {
+      if (!z.files.includes(on.file)) this.themeStop();
+      else { const now = this.ctx.currentTime; const p = on.g.gain; hold(p, now); p.setValueAtTime(p.value, now); p.linearRampToValueAtTime(this.themeGain(on.file), now + 0.3); }
+    }
+  }
+
+  private themeGain(file: string) { return dB(trim(this.def.theme.target, this.eng.project.files[file], true)); }
+  private themeFiles() { return this.def.theme.files.filter((f) => this.eng.project.files[f]); }
+  private themeWanted() { const z = this.def.theme; return this.playing && !!this.state && z.states.includes(this.state) && this.themeFiles().length > 0; }
+
+  private themeTick(now: number) {
+    const z = this.def.theme; const th = this.th;
+    if (th.on && now >= th.on.end) {
+      const natural = !th.on.out; th.on = null;
+      if (natural) { th.resume = null; th.restUntil = now + z.rest; }
+    }
+    const want = this.themeWanted();
+    if (want && !th.on && !th.loading && now >= th.restUntil) {
+      const pick = pickTheme(this.themeFiles(), th.last, z.resume ? th.resume : null, (f) => this.eng.project.files[f]?.dur ?? 0);
+      if (!pick) return;
+      th.loading = true; const tok = this.tok;
+      this.eng.buffer(pick.file).then((b) => {
+        th.loading = false;
+        if (tok !== this.tok || !this.themeWanted() || th.on) return;
+        const t = this.boundary(this.ctx.currentTime + 0.1, 'bar'); const ramp = Math.max(0.05, z.fade * this.barDur());
+        const g = this.ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(this.themeGain(pick.file), t + ramp);
+        g.connect(this.eng.bus(this.def.bus));
+        const off = Math.max(0, Math.min(pick.offset, b.duration - 1));
+        const src = this.ctx.createBufferSource(); src.buffer = b; src.connect(g); src.start(t, off);
+        th.resume = null; th.last = pick.file;
+        th.on = { src, g, t: t - off, start: t, end: t + b.duration - off, dur: b.duration, out: false, file: pick.file };
+        this.emit({ state: this.state, at: t, kind: 'theme', ref: pick.file });
+      }).catch(() => { th.loading = false; });
+    } else if (!want && th.on && !th.on.out) {
+      const t = this.playing ? this.boundary(now + 0.1, 'bar') : now; const ramp = Math.max(0.05, z.fade * this.barDur());
+      const p = th.on.g.gain; hold(p, t); p.linearRampToValueAtTime(0, t + ramp);
+      th.on.src.stop(t + ramp + 0.05); th.on.out = true; th.on.end = t + ramp;
+      th.resume = { file: th.on.file, offset: Math.max(0, t - th.on.t) };
+      this.emit({ state: this.state, at: t, kind: 'theme-out', ref: th.on.file });
+    }
+  }
+
+  private themeStop(fade = 0.4) {
+    const on = this.th.on;
+    if (on) { const now = this.ctx.currentTime; const p = on.g.gain; hold(p, now); p.setValueAtTime(p.value, now); p.linearRampToValueAtTime(0, now + fade); try { on.src.stop(now + fade + 0.05); } catch { /* 이미 멈춤 */ } }
+    Object.assign(this.th, { on: null, loading: false, restUntil: 0, resume: null });
+  }
+
+  // 화면용: 지금 나오는 선율 곡과 자리, 또는 쉬는 남은 초
+  themeStatus(now = this.ctx.currentTime): { file: string; pos: number; dur: number; out: boolean } | { rest: number } | null {
+    const on = this.th.on;
+    if (on) return { file: on.file, pos: Math.max(0, now - on.t), dur: on.dur, out: on.out };
+    if (this.playing && this.th.restUntil > now) return { rest: this.th.restUntil - now };
+    return null;
   }
 
   private tick() {
     if (!this.playing) return;
     const now = this.ctx.currentTime;
+    this.themeTick(now);
     if (this.want && this.index(this.want) < this.index(this.state) && now + 0.2 >= this.holdUntil) {
       const down = this.def.states[this.index(this.state) - 1];
       if (down) this.apply(down.id, this.boundary(Math.max(now + 0.02, this.holdUntil), 'bar'));
@@ -153,6 +222,7 @@ export class MusicPlayer {
 
   stop(fade = 1.5) {
     this.tok++;
+    this.themeStop(fade);
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
     const now = this.ctx.currentTime;
     for (const r of this.layers.values()) {

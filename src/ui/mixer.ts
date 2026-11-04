@@ -83,6 +83,8 @@ export function meterLoop() {
       setText('#sbVoices', `보이스 ${S.eng.voiceCount()}/${S.eng.maxVoices}`);
       const pos = S.music.position();
       setText('#mzPos', pos ? `${pos.bar}마디 ${pos.beat}박${pos.loopBars ? `  (반복 ${pos.loopBar}/${pos.loopBars})` : ''}` : '');
+      const th = document.getElementById('thPos');
+      if (th) { const t = S.music.themeStatus(); setText(th, !t ? '' : 'rest' in t ? `쉼 ${Math.ceil(t.rest)}초` : `${S.p.files[t.file]?.name ?? ''} ${Math.floor(t.pos)}/${Math.round(t.dur)}초${t.out ? ', 빠지는 중' : ''}`); }
     }
     requestAnimationFrame(tick);
   };
