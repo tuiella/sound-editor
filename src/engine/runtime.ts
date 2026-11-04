@@ -6,6 +6,7 @@
 //   sound.music.play('평시');           // 어댑티브 음악 시작
 //   sound.music.setState('교전');       // 상태 바꾸기(다음 경계에 맞춰)
 //   sound.music.stinger('승리');        // 스팅어
+//   sound.music.themeOut();            // 선율 빼기(다음 마디부터 페이드), themeIn()으로 다시
 //   sound.setVolume('효과음', -6);       // 버스 음량(dB)
 //
 // 브라우저는 사용자가 한 번 누르거나 키를 치기 전까지 소리를 막는다. 재생기는 첫 입력에서 저절로 소리를 연다.
@@ -47,6 +48,8 @@ export async function loadSounds(url: string, opts: LoadOptions = {}) {
       setState: (state: string) => music.setState(state),
       stinger: (name: string) => music.stinger(name),
       stop: (fade?: number) => music.stop(fade),
+      themeIn: () => { project.music.theme.mute = false; music.themeFadeIn(); },
+      themeOut: () => { music.themeFadeOut(); project.music.theme.mute = true; },
       get state() { return project.music.states.find((s) => s.id === music.state)?.name ?? null; },
     },
     setVolume(bus: string, db: number) {

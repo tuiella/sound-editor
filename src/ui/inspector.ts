@@ -144,6 +144,8 @@ function musicHTML(m: Music) {
       <button class="btn tgl${z.mute ? ' on' : ''}" data-act="thmute" aria-pressed="${!!z.mute}">음소거</button>
       <span class="lvl thlvl" aria-hidden="true"><i data-thlvl></i></span>
       <div class="pv th-vol"><input type="range" min="-44" max="-16" step="1" value="${z.target ?? -32}" data-th="target" data-focus-key="th-target" aria-label="선율 음량"><output>${z.target ?? -32} LUFS</output></div>
+      <button class="btn tgl" data-act="thfadein"${z.mute ? '' : ' disabled'}>페이드 인</button>
+      <button class="btn tgl" data-act="thfadeout"${z.mute ? ' disabled' : ''}>페이드 아웃</button>
       <span class="meta" id="thPos"></span></div>
     ${z.files.length ? `<div class="tbl-wrap" data-drop="theme"><table class="grid-t"><thead><tr><th class="c-play"></th><th>파일</th><th class="c-num">길이</th><th class="c-num">평균</th><th class="c-num">보정</th><th class="c-x"></th></tr></thead><tbody>${themeRows}</tbody></table></div>` : ''}
     <div class="dropline" data-drop="theme">${themeAdd.length ? `<select data-thadd aria-label="파일 추가"><option value="">파일 추가</option>${themeAdd.map((f) => `<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select>` : ''}<button class="btn" data-act="addthemefile">${icon('plus')}새 파일</button></div>`;
@@ -257,6 +259,8 @@ export function initInspector() {
       case 'addstate': mutate((p) => { p.music.states.push({ id: uid('s'), name: `상태 ${p.music.states.length + 1}`, layers: p.music.layers.map((l) => l.id) }); }); break;
       case 'rmstate': mutate((p) => { if (p.music.states.length < 2) return; p.music.states = p.music.states.filter((s) => s.id !== id); p.seq = p.seq.filter((s) => !(s.kind === 'state' && s.ref === id)); for (const g of p.music.stingers) if (g.then === id) g.then = null; }); break;
       case 'sup': mutate((p) => { const i = p.music.states.findIndex((s) => s.id === id); if (i > 0) { const [s] = p.music.states.splice(i, 1); p.music.states.splice(i - 1, 0, s); } }); break;
+      case 'thfadein': mutate((p) => { p.music.theme.mute = false; }, { views: ['insp'] }); S.music.themeFadeIn(); break;
+      case 'thfadeout': S.music.themeFadeOut(); mutate((p) => { p.music.theme.mute = true; }, { views: ['insp'] }); break;
       case 'thmute': mutate((p) => { p.music.theme.mute = !p.music.theme.mute; }, { views: ['insp'] }); break;
       case 'rmtheme': mutate((p) => { p.music.theme.files = p.music.theme.files.filter((f) => f !== b.dataset.file); }); break;
       case 'addthemefile': emit('se:pick-theme'); break;

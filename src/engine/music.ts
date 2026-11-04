@@ -146,6 +146,14 @@ export class MusicPlayer {
     this.emit({ state: this.state, at: t, kind: 'theme-out', ref: on.file });
   }
 
+  // 손으로 선율 빼기: 다음 마디부터 페이드 마디에 걸쳐. 끊긴 자리는 기억한다. 음소거 표시(theme.mute)는 부르는 쪽이 건다
+  themeFadeOut() {
+    const on = this.th.on; if (!on || on.out) return;
+    this.themeOut(this.boundary(this.ctx.currentTime + 0.1, 'bar'), Math.max(0.05, this.def.theme.fade * this.barDur()));
+  }
+  // 손으로 선율 넣기: 쉬는 중이어도 다음 마디부터 들어온다(나오는 상태일 때)
+  themeFadeIn() { this.th.restUntil = 0; }
+
   // 화면의 선율 막대용(0~1)
   themeLevel() { const on = this.th.on; return on ? Math.min(1, on.g.gain.value / Math.max(1e-6, this.themeGain(on.file))) : 0; }
 
