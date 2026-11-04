@@ -6,7 +6,7 @@ import { exportBundle } from '../model/bundle';
 import type { Project } from '../engine/types';
 import { newEvent, newProject, normalize, safeName, uid } from '../model/project';
 import { deleteProject, getBlob, getProject, lastProjectId, listProjects, putProject } from '../model/store';
-import { adopt, collectDrop, openProjectFile, readOne, takeFiles, type InFile } from './importer';
+import { adopt, collectDrop, freeName, openProjectFile, readOne, takeFiles, type InFile } from './importer';
 import { initInspector, redrawWaves } from './inspector';
 import { initLayout } from './layout';
 import { initMixer, meterLoop } from './mixer';
@@ -106,7 +106,7 @@ async function projectMenu() {
 
 async function openNew() {
   await saveNow();
-  const p = newProject(); await putProject(p);
+  const p = newProject(await freeName('새 프로젝트')); await putProject(p);
   S.sel = { kind: null, id: '' }; T.from = 0; replaceProject(p, false);
   renameProject();
 }

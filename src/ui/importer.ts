@@ -5,7 +5,7 @@ import { loudness } from '../engine/loudness';
 import type { FileMeta, Project } from '../engine/types';
 import { importBundle } from '../model/bundle';
 import { folderOf, groupIntoEvents, normalize, safeName, uid, type Incoming } from '../model/project';
-import { putBlob, putProject } from '../model/store';
+import { listProjects, putBlob, putProject } from '../model/store';
 import { S, log, mutate, replaceProject, select, status } from './state';
 import { toast } from './util';
 
@@ -95,9 +95,18 @@ export async function openProjectFile(file: File) {
   status('');
 }
 
+// 이 기기에 같은 이름의 프로젝트가 있으면 뒤에 번호를 붙인다. 메뉴에서 구별되게
+export async function freeName(name: string) {
+  const taken = new Set((await listProjects().catch(() => [])).map((r) => r.name));
+  if (!taken.has(name)) return name;
+  let i = 2; while (taken.has(`${name} ${i}`)) i++;
+  return `${name} ${i}`;
+}
+
 // 프로젝트를 새 id로 이 기기에 들인다(같은 묶음을 두 번 열어도 따로 산다)
 export async function adopt(project: Project, bytesOf: (path: string) => Promise<Uint8Array | ArrayBuffer | null>) {
   project.id = uid('p');
+  project.name = await freeName(project.name);
   let i = 0; const all = Object.values(project.files);
   for (const f of all) {
     status(`소리 파일 저장 중 ${++i}/${all.length}`);
