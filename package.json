@@ -1,0 +1,22 @@
+{
+  "name": "sound-editor",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "runtime": "vite build -c vite.runtime.config.ts",
+    "dev": "npm run runtime && vite",
+    "build": "tsc --noEmit && npm run runtime && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "node-web-audio-api": "^2.2.0",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10",
+    "vitest": "^2.1.4"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2"
+  }
+}

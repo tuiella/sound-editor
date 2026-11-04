@@ -1,0 +1,1192 @@
+{
+ "format": "sound-editor-project",
+ "version": 1,
+ "id": "p_oceanworks",
+ "name": "오션웍스 예제",
+ "buses": [
+  {
+   "id": "music",
+   "name": "음악",
+   "color": "#a594f7",
+   "gain": 0
+  },
+  {
+   "id": "sfx",
+   "name": "효과음",
+   "color": "#52a9df",
+   "gain": 0
+  },
+  {
+   "id": "alarm",
+   "name": "경보",
+   "color": "#e4604f",
+   "gain": 0
+  }
+ ],
+ "events": [
+  {
+   "id": "e_engage",
+   "name": "교전 시작",
+   "folder": "교전",
+   "bus": "sfx",
+   "clips": [
+    {
+     "file": "f_sfx_engage_b",
+     "on": true
+    },
+    {
+     "file": "f_sfx_engage_d",
+     "on": true
+    },
+    {
+     "file": "f_sfx_engage_a",
+     "on": true
+    },
+    {
+     "file": "f_sfx_engage_c",
+     "on": true
+    }
+   ],
+   "pick": "random",
+   "target": -20,
+   "pitch": 10,
+   "vol": 1,
+   "gain": 0,
+   "cooldown": 1,
+   "limit": 0,
+   "loop": false,
+   "note": "battle. 함대가 교전 반경에 들어간 순간"
+  },
+  {
+   "id": "e_fire",
+   "name": "라운드 사격",
+   "folder": "교전",
+   "bus": "sfx",
+   "clips": [
+    {
+     "file": "f_sfx_salvo_b",
+     "on": true
+    },
+    {
+     "file": "f_sfx_salvo_c",
+     "on": true
+    },
+    {
+     "file": "f_sfx_salvo_d",
+     "on": true
+    }
+   ],
+   "pick": "random",
+   "target": -24,
+   "pitch": 10,
+   "vol": 2,
+   "gain": 0,
+   "cooldown": 0,
+   "limit": 0,
+   "loop": false,
+   "note": "라운드마다 양쪽이 한 번씩 쏜다"
+  },
+  {
+   "id": "e_hit_hull",
+   "name": "선체 관통",
+   "folder": "교전",
+   "bus": "sfx",
+   "clips": [
+    {
+     "file": "f_sfx_hit_hull_a",
+     "on": true
+    },
+    {
+     "file": "f_sfx_hit_hull_b",
+     "on": true
+    },
+    {
+     "file": "f_sfx_hit_hull_c",
+     "on": true
+    },
+    {
+     "file": "f_sfx_hit_hull_d",
+     "on": true
+    }
+   ],
+   "pick": "random",
+   "target": -27,
+   "pitch": 10,
+   "vol": 2,
+   "gain": 0,
+   "cooldown": 0,
+   "limit": 0,
+   "loop": false,
+   "note": "방어막을 넘은 피해가 선체에 들어갈 때"
+  },
+  {
+   "id": "e_hit_deflect",
+   "name": "방어막 튕김",
+   "folder": "교전",
+   "bus": "sfx",
+   "clips": [
+    {
+     "file": "f_sfx_hit_deflect_a",
+     "on": true
+    },
+    {
+     "file": "f_sfx_hit_deflect_b",
+     "on": true
+    },
+    {
+     "file": "f_sfx_hit_deflect_c",
+     "on": true
+    },
+    {
+     "file": "f_sfx_hit_deflect_d",
+     "on": true
+    }
+   ],
+   "pick": "random",
+   "target": -30,
+   "pitch": 10,
+   "vol": 2,
+   "gain": 0,
+   "cooldown": 0,
+   "limit": 0,
+   "loop": false,
+   "note": "피해가 방어막에 다 막힐 때"
+  },
+  {
+   "id": "e_kill_s",
+   "name": "경비정 격침",
+   "folder": "교전",
+   "bus": "sfx",
+   "clips": [
+    {
+     "file": "f_sfx_kill_s_a",
+     "on": true
+    },
+    {
+     "file": "f_sfx_kill_s_b",
+     "on": true
+    },
+    {
+     "file": "f_sfx_kill_s_d",
+     "on": true
+    }
+   ],
+   "pick": "random",
+   "target": -30,
+   "pitch": 10,
+   "vol": 2,
+   "gain": 0,
+   "cooldown": 0,
+   "limit": 0,
+   "loop": false,
+   "note": "한 라운드에 여럿이면 가장 큰 함급 하나를 크게"
+  },
+  {
+   "id": "e_kill_m",
+   "name": "구축함 격침",
+   "folder": "교전",
+   "bus": "sfx",
+   "clips": [
+    {
+     "file": "f_sfx_kill_m_a",
+     "on": true
+    },
+    {
+     "file": "f_sfx_kill_m_b",
+     "on": true
+    },
+    {
+     "file": "f_sfx_kill_m_c",
+     "on": true
+    }
+   ],
+   "pick": "random",
+   "target": -26,
+   "pitch": 10,
+   "vol": 2,
+   "gain": 0,
+   "cooldown": 0,
+   "limit": 0,
+   "loop": false,
+   "note": ""
+  },
+  {
+   "id": "e_kill_l",
+   "name": "전함 격침",
+   "folder": "교전",
+   "bus": "sfx",
+   "clips": [
+    {
+     "file": "f_sfx_kill_l_e",
+     "on": true
+    },
+    {
+     "file": "f_sfx_kill_l_f",
+     "on": true
+    },
+    {
+     "file": "f_sfx_kill_l_g",
+     "on": true
+    },
+    {
+     "file": "f_sfx_kill_l_h",
+     "on": true
+    }
+   ],
+   "pick": "random",
+   "target": -22,
+   "pitch": 10,
+   "vol": 1,
+   "gain": 0,
+   "cooldown": 0,
+   "limit": 0,
+   "loop": false,
+   "note": "baseDown. 적 거점이 무너질 때도"
+  },
+  {
+   "id": "e_crackle",
+   "name": "센서 잡음",
+   "folder": "교전",
+   "bus": "sfx",
+   "clips": [
+    {
+     "file": "f_sfx_radio_crackle_a",
+     "on": true
+    },
+    {
+     "file": "f_sfx_radio_crackle_b",
+     "on": true
+    },
+    {
+     "file": "f_sfx_radio_crackle_c",
+     "on": true
+    },
+    {
+     "file": "f_sfx_radio_crackle_d",
+     "on": true
+    }
+   ],
+   "pick": "random",
+   "target": -38,
+   "pitch": 10,
+   "vol": 3,
+   "gain": 0,
+   "cooldown": 0,
+   "limit": 0,
+   "loop": false,
+   "note": "교전 시작과 라운드 시작에 낮게. 관제실 스피커로 듣는다는 표시"
+  },
+  {
+   "id": "e_win",
+   "name": "교전 승리",
+   "folder": "교전",
+   "bus": "sfx",
+   "clips": [
+    {
+     "file": "f_stinger_win_f",
+     "on": true
+    }
+   ],
+   "pick": "random",
+   "target": -24,
+   "pitch": 10,
+   "vol": 0,
+   "gain": 0,
+   "cooldown": 0,
+   "limit": 0,
+   "loop": false,
+   "note": "\"요격 성공\"이 찍히는 순간. 늘 같은 소리"
+  },
+  {
+   "id": "e_lose",
+   "name": "교전 패배",
+   "folder": "교전",
+   "bus": "sfx",
+   "clips": [
+    {
+     "file": "f_stinger_lose_e",
+     "on": true
+    }
+   ],
+   "pick": "random",
+   "target": -24,
+   "pitch": 10,
+   "vol": 0,
+   "gain": 0,
+   "cooldown": 0,
+   "limit": 0,
+   "loop": false,
+   "note": "\"요격 실패\"가 찍히는 순간"
+  },
+  {
+   "id": "e_alarm",
+   "name": "적 탐지",
+   "folder": "경보",
+   "bus": "alarm",
+   "clips": [
+    {
+     "file": "f_sfx_alarm_c",
+     "on": true
+    }
+   ],
+   "pick": "random",
+   "target": -24,
+   "pitch": 10,
+   "vol": 0,
+   "gain": 0,
+   "cooldown": 5,
+   "limit": 0,
+   "loop": false,
+   "note": "raidSeen. 레이더에 적 함대가 잡힌 순간"
+  },
+  {
+   "id": "e_alert90",
+   "name": "경계 90초",
+   "folder": "경보",
+   "bus": "alarm",
+   "clips": [
+    {
+     "file": "f_sfx_alarm_c",
+     "on": true
+    }
+   ],
+   "pick": "random",
+   "target": -22,
+   "pitch": 10,
+   "vol": 0,
+   "gain": 0,
+   "cooldown": 5,
+   "limit": 0,
+   "loop": false,
+   "note": "가장 급한 침략이 90초 안으로 들어온 순간"
+  },
+  {
+   "id": "e_damage",
+   "name": "시설 피해",
+   "folder": "경보",
+   "bus": "alarm",
+   "clips": [
+    {
+     "file": "f_sfx_kill_m_b",
+     "on": true
+    },
+    {
+     "file": "f_sfx_kill_m_c",
+     "on": true
+    },
+    {
+     "file": "f_sfx_kill_m_d",
+     "on": true
+    }
+   ],
+   "pick": "random",
+   "target": -28,
+   "pitch": 10,
+   "vol": 1,
+   "gain": 0,
+   "cooldown": 4,
+   "limit": 0,
+   "loop": false,
+   "note": "damage. 적이 시설을 부수거나 비축을 약탈했을 때"
+  },
+  {
+   "id": "e_failed",
+   "name": "해역 실패",
+   "folder": "경보",
+   "bus": "alarm",
+   "clips": [
+    {
+     "file": "f_sfx_signal_lost_d",
+     "on": true
+    }
+   ],
+   "pick": "random",
+   "target": -24,
+   "pitch": 10,
+   "vol": 0,
+   "gain": 0,
+   "cooldown": 10,
+   "limit": 0,
+   "loop": false,
+   "note": "failed. 기준 이상의 적이 본부에 닿은 순간"
+  },
+  {
+   "id": "e_scoutLost",
+   "name": "정찰선 격침",
+   "folder": "경보",
+   "bus": "alarm",
+   "clips": [
+    {
+     "file": "f_sfx_signal_lost_c",
+     "on": true
+    }
+   ],
+   "pick": "random",
+   "target": -32,
+   "pitch": 10,
+   "vol": 0,
+   "gain": 0,
+   "cooldown": 4,
+   "limit": 0,
+   "loop": false,
+   "note": "scoutLost. 정찰선 신호가 끊긴 순간"
+  },
+  {
+   "id": "e_launch",
+   "name": "함선 진수",
+   "folder": "성장",
+   "bus": "sfx",
+   "clips": [
+    {
+     "file": "f_sfx_horn_f",
+     "on": true
+    },
+    {
+     "file": "f_sfx_horn_e",
+     "on": true
+    },
+    {
+     "file": "f_sfx_horn_h",
+     "on": true
+    },
+    {
+     "file": "f_sfx_horn_g",
+     "on": true
+    },
+    {
+     "file": "f_sfx_horn_a",
+     "on": true
+    }
+   ],
+   "pick": "random",
+   "target": -31,
+   "pitch": 10,
+   "vol": 1,
+   "gain": 0,
+   "cooldown": 15,
+   "limit": 0,
+   "loop": false,
+   "note": "shipLaunched. 셋이 한꺼번에 나와도 한 번(쿨타임)"
+  },
+  {
+   "id": "e_sortie",
+   "name": "함대 출정",
+   "folder": "성장",
+   "bus": "sfx",
+   "clips": [
+    {
+     "file": "f_sfx_horn2_edit_a",
+     "on": true
+    },
+    {
+     "file": "f_sfx_horn2_edit_b",
+     "on": true
+    }
+   ],
+   "pick": "random",
+   "target": -26,
+   "pitch": 10,
+   "vol": 0,
+   "gain": 0,
+   "cooldown": 5,
+   "limit": 0,
+   "loop": false,
+   "note": "sortie. 함대가 본부를 떠날 때"
+  }
+ ],
+ "music": {
+  "bus": "music",
+  "bpm": 100,
+  "beats": 4,
+  "quantize": "bar",
+  "fade": 1,
+  "hold": 4,
+  "layers": [
+   {
+    "id": "l_pad",
+    "name": "패드와 핑",
+    "file": "f_music_pad",
+    "gain": 0
+   },
+   {
+    "id": "l_pulse",
+    "name": "저음 맥박",
+    "file": "f_music_pulse",
+    "gain": 0
+   },
+   {
+    "id": "l_tick",
+    "name": "째깍임과 북",
+    "file": "f_music_tick",
+    "gain": 0
+   },
+   {
+    "id": "l_battle",
+    "name": "교전 타악",
+    "file": "f_music_battle",
+    "gain": 0
+   }
+  ],
+  "states": [
+   {
+    "id": "s_calm",
+    "name": "평시",
+    "layers": [
+     "l_pad"
+    ]
+   },
+   {
+    "id": "s_alert",
+    "name": "주의",
+    "layers": [
+     "l_pad",
+     "l_pulse"
+    ]
+   },
+   {
+    "id": "s_warn",
+    "name": "경계",
+    "layers": [
+     "l_pad",
+     "l_pulse",
+     "l_tick"
+    ]
+   },
+   {
+    "id": "s_battle",
+    "name": "교전",
+    "layers": [
+     "l_pad",
+     "l_pulse",
+     "l_tick",
+     "l_battle"
+    ]
+   }
+  ],
+  "stingers": [
+   {
+    "id": "g_win",
+    "name": "승리",
+    "file": "f_stinger_win",
+    "at": "beat",
+    "then": "s_calm",
+    "duck": 14,
+    "gain": 0
+   },
+   {
+    "id": "g_lose",
+    "name": "패배",
+    "file": "f_stinger_lose",
+    "at": "beat",
+    "then": "s_calm",
+    "duck": 14,
+    "gain": 0
+   }
+  ]
+ },
+ "files": {
+  "f_sfx_engage_b": {
+   "id": "f_sfx_engage_b",
+   "name": "sfx_engage_b.ogg",
+   "path": "audio/sfx_engage_b.ogg",
+   "dur": 1.929,
+   "mom": -14.1,
+   "avg": -22.1,
+   "size": 34853
+  },
+  "f_sfx_engage_d": {
+   "id": "f_sfx_engage_d",
+   "name": "sfx_engage_d.ogg",
+   "path": "audio/sfx_engage_d.ogg",
+   "dur": 1.933,
+   "mom": -13.0,
+   "avg": -22.0,
+   "size": 34923
+  },
+  "f_sfx_engage_a": {
+   "id": "f_sfx_engage_a",
+   "name": "sfx_engage_a.ogg",
+   "path": "audio/sfx_engage_a.ogg",
+   "dur": 1.857,
+   "mom": -21.7,
+   "avg": -29.7,
+   "size": 31539
+  },
+  "f_sfx_engage_c": {
+   "id": "f_sfx_engage_c",
+   "name": "sfx_engage_c.ogg",
+   "path": "audio/sfx_engage_c.ogg",
+   "dur": 1.978,
+   "mom": -23.0,
+   "avg": -31.1,
+   "size": 35416
+  },
+  "f_sfx_salvo_b": {
+   "id": "f_sfx_salvo_b",
+   "name": "sfx_salvo_b.ogg",
+   "path": "audio/sfx_salvo_b.ogg",
+   "dur": 1.0,
+   "mom": -13.0,
+   "avg": -19.3,
+   "size": 22709
+  },
+  "f_sfx_salvo_c": {
+   "id": "f_sfx_salvo_c",
+   "name": "sfx_salvo_c.ogg",
+   "path": "audio/sfx_salvo_c.ogg",
+   "dur": 1.0,
+   "mom": -11.5,
+   "avg": -16.7,
+   "size": 23648
+  },
+  "f_sfx_salvo_d": {
+   "id": "f_sfx_salvo_d",
+   "name": "sfx_salvo_d.ogg",
+   "path": "audio/sfx_salvo_d.ogg",
+   "dur": 1.0,
+   "mom": -11.1,
+   "avg": -14.6,
+   "size": 25138
+  },
+  "f_sfx_hit_hull_a": {
+   "id": "f_sfx_hit_hull_a",
+   "name": "sfx_hit_hull_a.ogg",
+   "path": "audio/sfx_hit_hull_a.ogg",
+   "dur": 0.806,
+   "mom": -18.6,
+   "avg": -25.0,
+   "size": 17539
+  },
+  "f_sfx_hit_hull_b": {
+   "id": "f_sfx_hit_hull_b",
+   "name": "sfx_hit_hull_b.ogg",
+   "path": "audio/sfx_hit_hull_b.ogg",
+   "dur": 0.901,
+   "mom": -30.6,
+   "avg": -37.5,
+   "size": 18777
+  },
+  "f_sfx_hit_hull_c": {
+   "id": "f_sfx_hit_hull_c",
+   "name": "sfx_hit_hull_c.ogg",
+   "path": "audio/sfx_hit_hull_c.ogg",
+   "dur": 0.953,
+   "mom": -20.3,
+   "avg": -27.4,
+   "size": 18815
+  },
+  "f_sfx_hit_hull_d": {
+   "id": "f_sfx_hit_hull_d",
+   "name": "sfx_hit_hull_d.ogg",
+   "path": "audio/sfx_hit_hull_d.ogg",
+   "dur": 0.878,
+   "mom": -26.9,
+   "avg": -33.1,
+   "size": 18523
+  },
+  "f_sfx_hit_deflect_a": {
+   "id": "f_sfx_hit_deflect_a",
+   "name": "sfx_hit_deflect_a.ogg",
+   "path": "audio/sfx_hit_deflect_a.ogg",
+   "dur": 1.0,
+   "mom": -14.9,
+   "avg": -22.9,
+   "size": 24779
+  },
+  "f_sfx_hit_deflect_b": {
+   "id": "f_sfx_hit_deflect_b",
+   "name": "sfx_hit_deflect_b.ogg",
+   "path": "audio/sfx_hit_deflect_b.ogg",
+   "dur": 0.824,
+   "mom": -15.6,
+   "avg": -23.1,
+   "size": 20593
+  },
+  "f_sfx_hit_deflect_c": {
+   "id": "f_sfx_hit_deflect_c",
+   "name": "sfx_hit_deflect_c.ogg",
+   "path": "audio/sfx_hit_deflect_c.ogg",
+   "dur": 0.638,
+   "mom": -19.7,
+   "avg": -25.6,
+   "size": 17778
+  },
+  "f_sfx_hit_deflect_d": {
+   "id": "f_sfx_hit_deflect_d",
+   "name": "sfx_hit_deflect_d.ogg",
+   "path": "audio/sfx_hit_deflect_d.ogg",
+   "dur": 0.828,
+   "mom": -17.3,
+   "avg": -24.4,
+   "size": 21353
+  },
+  "f_sfx_kill_s_a": {
+   "id": "f_sfx_kill_s_a",
+   "name": "sfx_kill_s_a.ogg",
+   "path": "audio/sfx_kill_s_a.ogg",
+   "dur": 1.0,
+   "mom": -37.8,
+   "avg": -42.8,
+   "size": 22228
+  },
+  "f_sfx_kill_s_b": {
+   "id": "f_sfx_kill_s_b",
+   "name": "sfx_kill_s_b.ogg",
+   "path": "audio/sfx_kill_s_b.ogg",
+   "dur": 1.0,
+   "mom": -38.6,
+   "avg": -44.1,
+   "size": 21773
+  },
+  "f_sfx_kill_s_d": {
+   "id": "f_sfx_kill_s_d",
+   "name": "sfx_kill_s_d.ogg",
+   "path": "audio/sfx_kill_s_d.ogg",
+   "dur": 1.0,
+   "mom": -37.0,
+   "avg": -42.2,
+   "size": 21285
+  },
+  "f_sfx_kill_m_a": {
+   "id": "f_sfx_kill_m_a",
+   "name": "sfx_kill_m_a.ogg",
+   "path": "audio/sfx_kill_m_a.ogg",
+   "dur": 1.0,
+   "mom": -21.6,
+   "avg": -26.2,
+   "size": 21567
+  },
+  "f_sfx_kill_m_b": {
+   "id": "f_sfx_kill_m_b",
+   "name": "sfx_kill_m_b.ogg",
+   "path": "audio/sfx_kill_m_b.ogg",
+   "dur": 1.0,
+   "mom": -26.0,
+   "avg": -30.6,
+   "size": 21147
+  },
+  "f_sfx_kill_m_c": {
+   "id": "f_sfx_kill_m_c",
+   "name": "sfx_kill_m_c.ogg",
+   "path": "audio/sfx_kill_m_c.ogg",
+   "dur": 1.0,
+   "mom": -36.0,
+   "avg": -40.7,
+   "size": 21081
+  },
+  "f_sfx_kill_l_e": {
+   "id": "f_sfx_kill_l_e",
+   "name": "sfx_kill_l_e.ogg",
+   "path": "audio/sfx_kill_l_e.ogg",
+   "dur": 3.08,
+   "mom": -20.4,
+   "avg": -30.3,
+   "size": 54255
+  },
+  "f_sfx_kill_l_f": {
+   "id": "f_sfx_kill_l_f",
+   "name": "sfx_kill_l_f.ogg",
+   "path": "audio/sfx_kill_l_f.ogg",
+   "dur": 3.08,
+   "mom": -13.9,
+   "avg": -22.7,
+   "size": 53346
+  },
+  "f_sfx_kill_l_g": {
+   "id": "f_sfx_kill_l_g",
+   "name": "sfx_kill_l_g.ogg",
+   "path": "audio/sfx_kill_l_g.ogg",
+   "dur": 3.08,
+   "mom": -15.3,
+   "avg": -24.6,
+   "size": 55024
+  },
+  "f_sfx_kill_l_h": {
+   "id": "f_sfx_kill_l_h",
+   "name": "sfx_kill_l_h.ogg",
+   "path": "audio/sfx_kill_l_h.ogg",
+   "dur": 3.08,
+   "mom": -15.1,
+   "avg": -24.1,
+   "size": 53857
+  },
+  "f_sfx_radio_crackle_a": {
+   "id": "f_sfx_radio_crackle_a",
+   "name": "sfx_radio_crackle_a.ogg",
+   "path": "audio/sfx_radio_crackle_a.ogg",
+   "dur": 0.717,
+   "mom": -25.2,
+   "avg": -27.6,
+   "size": 16447
+  },
+  "f_sfx_radio_crackle_b": {
+   "id": "f_sfx_radio_crackle_b",
+   "name": "sfx_radio_crackle_b.ogg",
+   "path": "audio/sfx_radio_crackle_b.ogg",
+   "dur": 0.614,
+   "mom": -19.5,
+   "avg": -22.1,
+   "size": 15538
+  },
+  "f_sfx_radio_crackle_c": {
+   "id": "f_sfx_radio_crackle_c",
+   "name": "sfx_radio_crackle_c.ogg",
+   "path": "audio/sfx_radio_crackle_c.ogg",
+   "dur": 0.481,
+   "mom": -22.5,
+   "avg": -22.7,
+   "size": 12647
+  },
+  "f_sfx_radio_crackle_d": {
+   "id": "f_sfx_radio_crackle_d",
+   "name": "sfx_radio_crackle_d.ogg",
+   "path": "audio/sfx_radio_crackle_d.ogg",
+   "dur": 0.848,
+   "mom": -25.1,
+   "avg": -27.4,
+   "size": 17778
+  },
+  "f_stinger_win_f": {
+   "id": "f_stinger_win_f",
+   "name": "stinger_win_f.ogg",
+   "path": "audio/stinger_win_f.ogg",
+   "dur": 3.08,
+   "mom": -24.8,
+   "avg": -29.6,
+   "size": 50070
+  },
+  "f_stinger_lose_e": {
+   "id": "f_stinger_lose_e",
+   "name": "stinger_lose_e.ogg",
+   "path": "audio/stinger_lose_e.ogg",
+   "dur": 3.025,
+   "mom": -6.0,
+   "avg": -10.7,
+   "size": 51361
+  },
+  "f_sfx_alarm_c": {
+   "id": "f_sfx_alarm_c",
+   "name": "sfx_alarm_c.ogg",
+   "path": "audio/sfx_alarm_c.ogg",
+   "dur": 1.997,
+   "mom": -40.7,
+   "avg": -47.3,
+   "size": 36711
+  },
+  "f_sfx_kill_m_d": {
+   "id": "f_sfx_kill_m_d",
+   "name": "sfx_kill_m_d.ogg",
+   "path": "audio/sfx_kill_m_d.ogg",
+   "dur": 1.0,
+   "mom": -22.2,
+   "avg": -26.6,
+   "size": 21777
+  },
+  "f_sfx_signal_lost_d": {
+   "id": "f_sfx_signal_lost_d",
+   "name": "sfx_signal_lost_d.ogg",
+   "path": "audio/sfx_signal_lost_d.ogg",
+   "dur": 2.0,
+   "mom": -12.9,
+   "avg": -13.2,
+   "size": 33489
+  },
+  "f_sfx_signal_lost_c": {
+   "id": "f_sfx_signal_lost_c",
+   "name": "sfx_signal_lost_c.ogg",
+   "path": "audio/sfx_signal_lost_c.ogg",
+   "dur": 1.629,
+   "mom": -31.9,
+   "avg": -34.3,
+   "size": 31770
+  },
+  "f_sfx_horn_f": {
+   "id": "f_sfx_horn_f",
+   "name": "sfx_horn_f.ogg",
+   "path": "audio/sfx_horn_f.ogg",
+   "dur": 2.0,
+   "mom": -9.1,
+   "avg": -12.4,
+   "size": 33787
+  },
+  "f_sfx_horn_e": {
+   "id": "f_sfx_horn_e",
+   "name": "sfx_horn_e.ogg",
+   "path": "audio/sfx_horn_e.ogg",
+   "dur": 1.829,
+   "mom": -26.2,
+   "avg": -31.0,
+   "size": 34866
+  },
+  "f_sfx_horn_h": {
+   "id": "f_sfx_horn_h",
+   "name": "sfx_horn_h.ogg",
+   "path": "audio/sfx_horn_h.ogg",
+   "dur": 1.991,
+   "mom": -33.0,
+   "avg": -37.9,
+   "size": 37398
+  },
+  "f_sfx_horn_g": {
+   "id": "f_sfx_horn_g",
+   "name": "sfx_horn_g.ogg",
+   "path": "audio/sfx_horn_g.ogg",
+   "dur": 1.835,
+   "mom": -21.6,
+   "avg": -29.1,
+   "size": 35809
+  },
+  "f_sfx_horn_a": {
+   "id": "f_sfx_horn_a",
+   "name": "sfx_horn_a.ogg",
+   "path": "audio/sfx_horn_a.ogg",
+   "dur": 0.988,
+   "mom": -27.2,
+   "avg": -31.4,
+   "size": 21571
+  },
+  "f_sfx_horn2_edit_a": {
+   "id": "f_sfx_horn2_edit_a",
+   "name": "sfx_horn2_edit_a.ogg",
+   "path": "audio/sfx_horn2_edit_a.ogg",
+   "dur": 3.5,
+   "mom": -9.1,
+   "avg": -11.9,
+   "size": 55486
+  },
+  "f_sfx_horn2_edit_b": {
+   "id": "f_sfx_horn2_edit_b",
+   "name": "sfx_horn2_edit_b.ogg",
+   "path": "audio/sfx_horn2_edit_b.ogg",
+   "dur": 3.91,
+   "mom": -10.8,
+   "avg": -14.5,
+   "size": 64324
+  },
+  "f_music_pad": {
+   "id": "f_music_pad",
+   "name": "music_pad.ogg",
+   "path": "audio/music_pad.ogg",
+   "dur": 19.2,
+   "mom": -30,
+   "avg": -32,
+   "size": 239449
+  },
+  "f_music_pulse": {
+   "id": "f_music_pulse",
+   "name": "music_pulse.ogg",
+   "path": "audio/music_pulse.ogg",
+   "dur": 19.2,
+   "mom": -30.3,
+   "avg": -34.3,
+   "size": 217171
+  },
+  "f_music_tick": {
+   "id": "f_music_tick",
+   "name": "music_tick.ogg",
+   "path": "audio/music_tick.ogg",
+   "dur": 19.2,
+   "mom": -23.7,
+   "avg": -32.3,
+   "size": 291748
+  },
+  "f_music_battle": {
+   "id": "f_music_battle",
+   "name": "music_battle.ogg",
+   "path": "audio/music_battle.ogg",
+   "dur": 19.2,
+   "mom": -24.5,
+   "avg": -30.3,
+   "size": 261900
+  },
+  "f_stinger_win": {
+   "id": "f_stinger_win",
+   "name": "stinger_win.ogg",
+   "path": "audio/stinger_win.ogg",
+   "dur": 8,
+   "mom": -22,
+   "avg": -29.6,
+   "size": 105962
+  },
+  "f_stinger_lose": {
+   "id": "f_stinger_lose",
+   "name": "stinger_lose.ogg",
+   "path": "audio/stinger_lose.ogg",
+   "dur": 8,
+   "mom": -22,
+   "avg": -28.5,
+   "size": 90023
+  }
+ },
+ "seq": [
+  {
+   "id": "q1",
+   "t": 0,
+   "kind": "state",
+   "ref": "s_calm"
+  },
+  {
+   "id": "q2",
+   "t": 2.5,
+   "kind": "event",
+   "ref": "e_launch"
+  },
+  {
+   "id": "q3",
+   "t": 6,
+   "kind": "event",
+   "ref": "e_alarm"
+  },
+  {
+   "id": "q4",
+   "t": 6.2,
+   "kind": "state",
+   "ref": "s_alert"
+  },
+  {
+   "id": "q5",
+   "t": 13,
+   "kind": "event",
+   "ref": "e_alert90"
+  },
+  {
+   "id": "q6",
+   "t": 13.2,
+   "kind": "state",
+   "ref": "s_warn"
+  },
+  {
+   "id": "q7",
+   "t": 17,
+   "kind": "event",
+   "ref": "e_sortie"
+  },
+  {
+   "id": "q8",
+   "t": 21,
+   "kind": "state",
+   "ref": "s_battle"
+  },
+  {
+   "id": "q9",
+   "t": 21,
+   "kind": "event",
+   "ref": "e_engage"
+  },
+  {
+   "id": "q10",
+   "t": 21.05,
+   "kind": "event",
+   "ref": "e_crackle"
+  },
+  {
+   "id": "q11",
+   "t": 21.7,
+   "kind": "event",
+   "ref": "e_fire"
+  },
+  {
+   "id": "q12",
+   "t": 21.79,
+   "kind": "event",
+   "ref": "e_fire"
+  },
+  {
+   "id": "q13",
+   "t": 22.17,
+   "kind": "event",
+   "ref": "e_hit_hull"
+  },
+  {
+   "id": "q14",
+   "t": 22.22,
+   "kind": "event",
+   "ref": "e_kill_s"
+  },
+  {
+   "id": "q15",
+   "t": 22.31,
+   "kind": "event",
+   "ref": "e_kill_s"
+  },
+  {
+   "id": "q16",
+   "t": 22.65,
+   "kind": "event",
+   "ref": "e_fire"
+  },
+  {
+   "id": "q17",
+   "t": 22.74,
+   "kind": "event",
+   "ref": "e_fire"
+  },
+  {
+   "id": "q18",
+   "t": 23.12,
+   "kind": "event",
+   "ref": "e_hit_hull"
+  },
+  {
+   "id": "q19",
+   "t": 23.17,
+   "kind": "event",
+   "ref": "e_kill_s"
+  },
+  {
+   "id": "q20",
+   "t": 23.6,
+   "kind": "event",
+   "ref": "e_fire"
+  },
+  {
+   "id": "q21",
+   "t": 23.69,
+   "kind": "event",
+   "ref": "e_fire"
+  },
+  {
+   "id": "q22",
+   "t": 24.07,
+   "kind": "event",
+   "ref": "e_hit_deflect"
+  },
+  {
+   "id": "q23",
+   "t": 24.55,
+   "kind": "event",
+   "ref": "e_fire"
+  },
+  {
+   "id": "q24",
+   "t": 24.64,
+   "kind": "event",
+   "ref": "e_fire"
+  },
+  {
+   "id": "q25",
+   "t": 25.02,
+   "kind": "event",
+   "ref": "e_hit_hull"
+  },
+  {
+   "id": "q26",
+   "t": 25.07,
+   "kind": "event",
+   "ref": "e_kill_m"
+  },
+  {
+   "id": "q27",
+   "t": 25.6,
+   "kind": "stinger",
+   "ref": "g_win"
+  },
+  {
+   "id": "q28",
+   "t": 56,
+   "kind": "stop",
+   "ref": ""
+  }
+ ],
+ "limiter": true
+}
