@@ -43,3 +43,7 @@ sound.setVolume('효과음', -6);
 | `src/ui/` | 화면 |
 | `public/examples/oceanworks/` | 예제 프로젝트. 오션웍스 효과음 42개, 합성 음악 스템 4개, 스팅어 2개, 피아노 선율 3곡 |
 | `tools/render-example.mjs`, `tools/build-example.py` | 예제의 음악을 녹음하고 프로젝트를 다시 만든다 |
+
+## 라이선스
+
+코드는 [MIT](LICENSE)다. `public/examples/`의 소리 파일은 예제로 넣은 게임 자산이라 MIT 대상이 아니고, 따로 허락 없이 가져다 쓸 수 없다.
